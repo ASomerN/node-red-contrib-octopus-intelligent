@@ -70,9 +70,9 @@ function buildNode({ mqtt = false } = {}) {
                 n._handlers = handlers;
                 n.credentials = { apiKey: 'sk_test_boost' };
                 n.on = (evt, fn) => { handlers[evt] = fn; };
-                n.log = (m) => { logs.push(String(m)); };
-                n.warn = (m) => { warns.push(String(m)); };
-                n.error = (m) => { errors.push(String(m)); };
+                n.log = (m) => { logs.push(String(m).replace(/^v\d+\.\d+\.\d+: /, "")); };
+                n.warn = (m) => { warns.push(String(m).replace(/^v\d+\.\d+\.\d+: /, "")); };
+                n.error = (m) => { errors.push(String(m).replace(/^v\d+\.\d+\.\d+: /, "")); };
                 n.status = () => {};
                 n.send = (msg) => { sends.push(msg); };
                 n.context = () => ({ get: (k) => store[k], set: (k, v) => { store[k] = v; } });

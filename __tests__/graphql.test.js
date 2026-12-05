@@ -25,7 +25,7 @@ describe('graphqlPost', () => {
         expect(result.status).toBe(200);
         expect(https.request).toHaveBeenCalledWith(
             expect.objectContaining({
-                hostname: 'api.octopus.energy',
+                hostname: 'api.oegb-kraken.energy',
                 path: '/v1/graphql/',
                 method: 'POST'
             }),
@@ -192,5 +192,31 @@ describe('retryAfterMs', () => {
         expect(retryAfterMs('Wed, 30 Sep 2026 00:59:00 GMT', now)).toBe(0);
         expect(retryAfterMs(undefined)).toBeNull();
         expect(retryAfterMs('soon')).toBeNull();
+    });
+
+    // Issue #4: api.octopus.energy answers DOMAIN_MIGRATED and is being retired. The main
+    // endpoint moved to api.oegb-kraken.energy; savingSessions and wheelOfFortune exist only
+    // on api.backend.octopus.energy (the new host answers 400 "Cannot query field").
+    test('exports the main and backend hosts', () => {
+        const g = require('../lib/graphql');
+        expect(g.MAIN_HOST).toBe('api.oegb-kraken.energy');
+        expect(g.BACKEND_HOST).toBe('api.backend.octopus.energy');
+    });
+
+    test('an explicit hostname still overrides the default (backend queries)', async () => {
+        const mockRes = {
+            statusCode: 200, headers: {},
+            on: jest.fn((event, cb) => {
+                if (event === 'data') cb('{"data":{}}');
+                if (event === 'end') cb();
+            })
+        };
+        const mockReq = { write: jest.fn(), end: jest.fn(), on: jest.fn() };
+        https.request.mockImplementation((opts, cb) => { cb(mockRes); return mockReq; });
+        await graphqlPost({ query: '{ x }' }, null, 'api.backend.octopus.energy');
+        expect(https.request).toHaveBeenCalledWith(
+            expect.objectContaining({ hostname: 'api.backend.octopus.energy' }),
+            expect.any(Function)
+        );
     });
 });

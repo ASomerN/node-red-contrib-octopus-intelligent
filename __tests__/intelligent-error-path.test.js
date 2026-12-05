@@ -49,7 +49,7 @@ function buildNode() {
                 n.credentials = { apiKey: 'sk_test_errpath' };
                 n.on = (evt, fn) => { handlers[evt] = fn; };
                 n.log = () => {};
-                n.warn = (m) => { warns.push(String(m)); };
+                n.warn = (m) => { warns.push(String(m).replace(/^v\d+\.\d+\.\d+: /, "")); };
                 n.error = () => {};
                 n.status = (s) => { statuses.push(s); };
                 n.send = (msg) => { sends.push(msg); };

@@ -43,7 +43,7 @@ function buildNode() {
                 n.credentials = { apiKey: 'sk_test_slots' };
                 n.on = (evt, fn) => { handlers[evt] = fn; };
                 n.log = () => {};
-                n.warn = (m) => { warns.push(String(m)); };
+                n.warn = (m) => { warns.push(String(m).replace(/^v\d+\.\d+\.\d+: /, "")); };
                 n.error = () => {};
                 n.status = () => {};
                 n.send = (msg) => { sends.push(msg); };

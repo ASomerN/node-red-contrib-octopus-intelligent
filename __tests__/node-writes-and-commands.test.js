@@ -106,8 +106,8 @@ function buildNode() {
                 n.credentials = { apiKey: 'sk_test_writes' };
                 n.on = (evt, fn) => { handlers[evt] = fn; };
                 n.log = () => {};
-                n.warn = (m) => { warns.push(String(m)); };
-                n.error = (m, msg) => { errors.push({ text: String(m), msg }); };
+                n.warn = (m) => { warns.push(String(m).replace(/^v\d+\.\d+\.\d+: /, "")); };
+                n.error = (m, msg) => { errors.push({ text: String(m).replace(/^v\d+\.\d+\.\d+: /, ""), msg }); };
                 n.status = (s) => { statuses.push(s); };
                 n.send = (msg) => { sends.push(msg); };
                 n.context = () => ({ get: (k) => store[k], set: (k, v) => { store[k] = v; } });

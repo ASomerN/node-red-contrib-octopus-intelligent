@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.1] — 2026-12-05
+
+### Changed
+- **New Octopus API address.** Octopus is moving its API from `api.octopus.energy` to `api.oegb-kraken.energy`, and the old address has started adding a "This API address has changed" message to some replies. The node now sends its main requests to the new address. Saving sessions and Wheel of Fortune stay on Octopus's backend address, because those queries only exist there. Octopus has said that address isn't changing. (Issue #4)
+- **The version is in every log line.** Each line the node writes to the Node-RED log now starts with the version, for example `v1.7.1: Charging poll recovered after 5m 0s`, and the node logs `v1.7.1: starting` when it starts. A log excerpt in a bug report now says which version wrote it. Status text in the editor is unchanged.
+
 ## [1.7.0] — 2026-10-16
 
 ### Added

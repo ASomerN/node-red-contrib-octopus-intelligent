@@ -57,8 +57,8 @@ function buildNode() {
                 n._handlers = handlers;
                 n.credentials = { apiKey: 'sk_test_partial' };
                 n.on = (evt, fn) => { handlers[evt] = fn; };
-                n.log = (m) => { logs.push(String(m)); };
-                n.warn = (m) => { warns.push(String(m)); };
+                n.log = (m) => { logs.push(String(m).replace(/^v\d+\.\d+\.\d+: /, "")); };
+                n.warn = (m) => { warns.push(String(m).replace(/^v\d+\.\d+\.\d+: /, "")); };
                 n.error = () => {};
                 n.status = (s) => { statuses.push(s); };
                 n.send = (msg) => { sends.push(msg); };

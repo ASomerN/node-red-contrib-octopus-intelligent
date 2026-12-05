@@ -49,7 +49,7 @@ const OP_NAMES = ['getSavingSessions', 'getFreeElectricity', 'getApplicableRates
 
 function createHarness() {
     const h = {
-        sends: [], warns: [], logs: [], errors: [], statuses: [],
+        sends: [], warns: [], logs: [], errors: [], raw: [], statuses: [],
         node: null, onTick: null,
         plan: [],
         // Reply bodies (the GraphQL JSON: { data, errors }); override per test. devices(query)
@@ -119,9 +119,12 @@ function createHarness() {
                     n._handlers = handlers;
                     n.credentials = { apiKey: 'sk_test_fix163' };
                     n.on = (evt, fn) => { handlers[evt] = fn; };
-                    n.log = (m) => { h.logs.push(String(m)); };
-                    n.warn = (m) => { h.warns.push(String(m)); };
-                    n.error = (m) => { h.errors.push(String(m)); };
+                    // The node prefixes every line with its version. h.logs/warns/errors hold the text
+                    // without it, so the many exact-text assertions stay readable; h.raw keeps the real lines.
+                    const unver = (m) => String(m).replace(/^v\d+\.\d+\.\d+: /, '');
+                    n.log = (m) => { h.raw.push(String(m)); h.logs.push(unver(m)); };
+                    n.warn = (m) => { h.raw.push(String(m)); h.warns.push(unver(m)); };
+                    n.error = (m) => { h.raw.push(String(m)); h.errors.push(unver(m)); };
                     n.status = (s) => { h.statuses.push(s); };
                     n.send = (msg) => { h.sends.push(msg); };
                     n.context = () => ({ get: (k) => store[k], set: (k, v) => { store[k] = v; } });

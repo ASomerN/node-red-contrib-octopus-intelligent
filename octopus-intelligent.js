@@ -60,10 +60,14 @@ module.exports = function (RED) {
         const short = (m) => truncate(m, 300);
         // The JSON published to the MQTT state topic, with keys and tokens masked.
         const stateJson = (state) => JSON.stringify(maskSecretsDeep(state, [apiKey]));
+        // Every log, warn and error line starts with the package version, so a log excerpt in a
+        // bug report says which build wrote it. Status text is not prefixed (it is shown in the editor).
+        const VERSION_PREFIX = `v${require('./package.json').version}: `;
+        const tag = (m) => (typeof m === 'string' ? VERSION_PREFIX + clean(m) : m);
         const rawLog = node.log, rawWarn = node.warn, rawError = node.error, rawStatus = node.status;
-        node.log = function (m, ...rest) { return rawLog.call(node, clean(m), ...rest); };
-        node.warn = function (m, ...rest) { return rawWarn.call(node, clean(m), ...rest); };
-        node.error = function (m, ...rest) { return rawError.call(node, clean(m), ...rest); };
+        node.log = function (m, ...rest) { return rawLog.call(node, tag(m), ...rest); };
+        node.warn = function (m, ...rest) { return rawWarn.call(node, tag(m), ...rest); };
+        node.error = function (m, ...rest) { return rawError.call(node, tag(m), ...rest); };
         node.status = function (s, ...rest) {
             const masked = s && typeof s === 'object' && typeof s.text === 'string' ? Object.assign({}, s, { text: clean(s.text) }) : clean(s);
             return rawStatus.call(node, masked, ...rest);
@@ -645,6 +649,7 @@ module.exports = function (RED) {
         // Last known full state - prevents sensors going unknown when controls change
         let lastKnownState = buildDefaultPayload({ confirmedLimit, confirmedTime, pendingLimit, pendingTime, chargingNow, smartChargingSuspended });
         lastKnownState.installed_version = require('./package.json').version;
+        node.log('starting');
 
         // V2 category registry — populated after discovery
         let categories = [];

@@ -201,6 +201,17 @@ describe('close with a misbehaving broker', () => {
 });
 
 describe('startup device fetch edges', () => {
+    test('every log, warn and error line starts with the package version', async () => {
+        h.replies.status = () => ({ data: { devices: [{ id: 'hp-9', deviceType: 'HEAT_PUMPS', status: { isSuspended: false } }] } });
+        h.build();
+        await h.advance(1600);
+        const prefix = `v${require('../package.json').version}: `;
+        expect(h.raw).toContain(`${prefix}starting`);
+        expect(h.raw.length).toBeGreaterThan(1);
+        expect(h.raw.filter((l) => !l.startsWith(prefix))).toEqual([]);
+        expect(h.warns.length).toBeGreaterThan(0);
+    });
+
     test('no EV on the account: warns and leaves smart charging unknown until the charging poll', async () => {
         h.replies.status = () => ({ data: { devices: [{ id: 'hp-9', deviceType: 'HEAT_PUMPS', status: { isSuspended: false } }] } });
         h.build();
